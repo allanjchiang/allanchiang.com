@@ -279,11 +279,13 @@
 							</div>
 							<div class="field">
 								<label for="b-time">Preferred start time (your time) · 希望時間</label>
-								<input id="b-time" type="time" name="Preferred time" step="900" required>
-								<span class="hint">See <a href="#price">my hours</a> above · 請參考上面的時間</span>
+								<select id="b-time" name="Preferred time" data-empty="Pick a date first · 請先選日期" data-choose="Choose a time · 選擇時間" data-none="No lesson times on this day. Please pick another date. · 這天沒有課，請選其他日期。">
+									<option value="">Pick a date first · 請先選日期</option>
+								</select>
+								<span class="hint">Only times I teach are shown · 只顯示可上課的時間</span>
 							</div>
 						</div>
-						<p class="nz-preview" aria-live="polite"></p>
+						<p class="nz-preview" aria-live="polite" data-label="In New Zealand that's · 紐西蘭時間："></p>
 
 						<div class="field">
 							<label for="b-goals">Why do you want to learn English? · 你為什麼想學英文？</label>

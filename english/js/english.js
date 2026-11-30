@@ -111,12 +111,13 @@
 	if (!form) return;
 
 	var dateInput = form.querySelector("input[name='Preferred date']");
-	var timeInput = form.querySelector("input[name='Preferred time']");
+	var timeSelect = form.querySelector("select[name='Preferred time']");
 	var tzField   = form.querySelector("input[name='Student time zone']");
 	var nzField   = form.querySelector("input[name='Requested time in NZ']");
 	var preview   = form.querySelector(".nz-preview");
 
 	if (tzField) tzField.value = visitorTZ || "Unknown";
+	if (timeSelect) timeSelect.required = true;
 
 	// Earliest bookable date: 7 days from today (visitor's calendar).
 	if (dateInput){
@@ -128,41 +129,108 @@
 		dateInput.min = iso;
 	}
 
-	function withinHours(nz){
-		var mins = nz.hour * 60 + nz.minute;
-		return SCHEDULE.some(function(slot){
-			var s = slot.start.split(":"), e = slot.end.split(":");
-			return slot.days.indexOf(nz.weekday) !== -1 &&
-				mins >= (+s[0] * 60 + +s[1]) && mins < (+e[0] * 60 + +e[1]);
-		});
+	function toMin(hhmm){ var a = hhmm.split(":"); return +a[0] * 60 + +a[1]; }
+
+	// 25 min for the free first meeting, 50 min for a paid lesson.
+	function sessionMinutes(){
+		var r = form.querySelector("input[name='Session']:checked");
+		return r && /25/.test(r.value) ? 25 : 50;
 	}
 
-	function updatePreview(){
-		if (!dateInput || !timeInput || !preview) return;
-		if (!dateInput.value || !timeInput.value){
-			preview.className = "nz-preview";
-			if (nzField) nzField.value = "";
-			return;
+	// Every start time (on the hour and half-hour, NZ time) that fits fully inside
+	// my hours and falls on the given date in the visitor's own time zone.
+	function slotsFor(dateStr){
+		var p = dateStr.split("-").map(Number);
+		var dur = sessionMinutes(), out = [];
+		for (var k = -1; k <= 2; k++){           // NZ dates around the chosen date
+			var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + k));
+			var y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dd = d.getUTCDate(), wd = d.getUTCDay();
+			SCHEDULE.forEach(function(slot){
+				if (slot.days.indexOf(wd) === -1) return;
+				for (var t = toMin(slot.start); t + dur <= toMin(slot.end); t += 30){
+					var inst = nzWallToInstant(y, m, dd, Math.floor(t / 60), t % 60);
+					if (inst.getFullYear() === p[0] && inst.getMonth() + 1 === p[1] && inst.getDate() === p[2]){
+						out.push(inst);
+					}
+				}
+			});
 		}
-		var when = new Date(dateInput.value + "T" + timeInput.value); // visitor's local time
-		if (isNaN(when)) return;
-		var nzText = when.toLocaleString("en-NZ", {
+		return out.sort(function(a, b){ return a - b; });
+	}
+
+	function nzLong(inst){
+		return inst.toLocaleString("en-NZ", {
 			timeZone: NZ_TZ, weekday: "long", day: "numeric", month: "long",
 			hour: "numeric", minute: "2-digit"
 		});
-		if (nzField) nzField.value = nzText;
-		var ok = withinHours(partsIn(NZ_TZ, when));
-		preview.textContent = ok
-			? "That's " + nzText + " in New Zealand. That's within my hours. 👍"
-			: "That's " + nzText + " in New Zealand, which is outside my usual hours. " +
-			  "You can still send it, and I'll suggest the closest time I have free.";
-		preview.className = "nz-preview show" + (ok ? "" : " warn");
 	}
-	if (dateInput) dateInput.addEventListener("change", updatePreview);
-	if (timeInput) timeInput.addEventListener("change", updatePreview);
+
+	function setPlaceholder(text){
+		timeSelect.innerHTML = "";
+		var o = document.createElement("option");
+		o.value = ""; o.textContent = text;
+		timeSelect.appendChild(o);
+	}
+
+	function fillTimes(){
+		if (!dateInput || !timeSelect) return;
+		var previous = timeSelect.selectedOptions[0] && timeSelect.selectedOptions[0].dataset.iso;
+		if (!dateInput.value){
+			setPlaceholder(timeSelect.dataset.empty || "Pick a date first");
+			timeSelect.disabled = true;
+			updatePreview();
+			return;
+		}
+		var slots = slotsFor(dateInput.value);
+		if (!slots.length){
+			setPlaceholder(timeSelect.dataset.none || "No lesson times on this day");
+			timeSelect.disabled = true;
+			updatePreview();
+			return;
+		}
+		setPlaceholder(timeSelect.dataset.choose || "Choose a time");
+		slots.forEach(function(inst){
+			var o = document.createElement("option");
+			var local = inst.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+			var nz = inst.toLocaleTimeString("en-NZ", { timeZone: NZ_TZ, hour: "numeric", minute: "2-digit" });
+			o.value = local;
+			o.textContent = visitorInNZ ? local : local + "  (" + nz + " NZ)";
+			o.dataset.iso = inst.toISOString();
+			if (o.dataset.iso === previous) o.selected = true;
+			timeSelect.appendChild(o);
+		});
+		timeSelect.disabled = false;
+		updatePreview();
+	}
+
+	function updatePreview(){
+		if (!preview || !timeSelect) return;
+		var opt = timeSelect.selectedOptions[0];
+		if (!dateInput.value){
+			preview.className = "nz-preview";
+		} else if (timeSelect.disabled){
+			preview.textContent = timeSelect.dataset.none || "No lesson times on this day. Please pick another date.";
+			preview.className = "nz-preview show warn";
+		} else if (opt && opt.dataset.iso){
+			var nzText = nzLong(new Date(opt.dataset.iso));
+			if (nzField) nzField.value = nzText;
+			preview.textContent = (preview.dataset.label || "In New Zealand that's") + " " + nzText + ". 👍";
+			preview.className = "nz-preview show";
+			return;
+		} else {
+			preview.className = "nz-preview";
+		}
+		if (nzField) nzField.value = "";
+	}
+
+	if (dateInput) dateInput.addEventListener("change", fillTimes);
+	if (timeSelect) timeSelect.addEventListener("change", updatePreview);
+	form.querySelectorAll("input[name='Session']").forEach(function(r){
+		r.addEventListener("change", fillTimes);
+	});
+	fillTimes();
 
 	form.addEventListener("submit", function(){
-		updatePreview();
 		var btn = form.querySelector("button[type='submit']");
 		if (btn){
 			btn.disabled = true;

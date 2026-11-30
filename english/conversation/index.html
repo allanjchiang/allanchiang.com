@@ -284,8 +284,10 @@
 							</div>
 							<div class="field">
 								<label for="c-time">Preferred start time (your time)</label>
-								<input id="c-time" type="time" name="Preferred time" step="900" required>
-								<span class="hint">See <a href="#price">my hours</a> above</span>
+								<select id="c-time" name="Preferred time" data-empty="Pick a date first" data-choose="Choose a time" data-none="No session times on this day. Please pick another date.">
+									<option value="">Pick a date first</option>
+								</select>
+								<span class="hint">Only times I teach are shown</span>
 							</div>
 						</div>
 						<p class="nz-preview" aria-live="polite"></p>
