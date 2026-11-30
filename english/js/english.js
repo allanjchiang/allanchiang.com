@@ -16,8 +16,7 @@
 	   Days: 0 = Sunday, 1 = Monday ... 6 = Saturday.
 	   Keep this in sync with the hours written in the HTML (.schedule lists). */
 	var SCHEDULE = [
-		{ days: [2, 4], start: "19:00", end: "22:00" }, // Tue & Thu, 7pm–10pm
-		{ days: [6, 0], start: "13:00", end: "19:00" }  // Sat & Sun, 1pm–7pm
+		{ days: [1, 2, 4, 5], start: "14:00", end: "17:00" } // Mon, Tue, Thu & Fri, 2pm–5pm
 	];
 
 	var visitorTZ = "";
