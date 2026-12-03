@@ -9,7 +9,8 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="css/english.css?v=2">
+	<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+	<link rel="stylesheet" href="css/english.css?v=3">
 	<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 	<link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
 	<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -139,10 +140,16 @@
 	<footer class="site-footer">
 		<div class="wrap">
 			<p>© <span data-year>2026</span> Allan Chiang · New Zealand · Lessons on Google Meet</p>
-			<p><a href="../">← Back to allanchiang.com</a></p>
+			<p><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="../">← Back to allanchiang.com</a></p>
+			<div class="theme-toggle" role="group" aria-label="Colour theme · 顏色主題">
+				<span class="label">Theme · 主題</span>
+				<button type="button" data-theme-choice="auto" aria-pressed="true">Auto · 自動</button>
+				<button type="button" data-theme-choice="light" aria-pressed="false">Light · 淺色</button>
+				<button type="button" data-theme-choice="dark" aria-pressed="false">Dark · 深色</button>
+			</div>
 		</div>
 	</footer>
 
-	<script src="js/english.js?v=2"></script>
+	<script src="js/english.js?v=3"></script>
 </body>
 </html>

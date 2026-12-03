@@ -1,7 +1,12 @@
 /* ==========================================================================
    English lessons — shared styles for /english/, /english/beginners/,
    /english/conversation/
-   Dark navy theme, Open Sans, 18px base.
+   Dark navy theme (default) + light theme, Open Sans, 18px base.
+
+   Theme rules:
+   - No saved choice  -> follow the device (prefers-color-scheme).
+   - html[data-theme="light"|"dark"] -> the visitor's choice from the footer
+     switch, saved in localStorage and set by a tiny script in each <head>.
    ========================================================================== */
 
 :root{
@@ -16,6 +21,94 @@
 	--danger: #ff9b9b;
 	--radius: 16px;
 	--max: 1040px;
+
+	--link-hover: #b5ddff;
+	--header-bg: rgba(10,22,48,0.82);
+	--line: rgba(255,255,255,0.06);
+	--alt-bg: rgba(255,255,255,0.025);
+	--input-bg: #0b1a38;
+	--btn-text: #071226;
+	--ghost-border: rgba(255,255,255,0.35);
+	--accent-soft: rgba(124,196,255,0.12);
+	--accent-border: rgba(124,196,255,0.45);
+	--accent-glow: rgba(124,196,255,0.28);
+	--focus-ring: rgba(124,196,255,0.25);
+	--gold-soft: rgba(255,210,122,0.08);
+	--gold-border: rgba(255,210,122,0.25);
+	--danger-soft: rgba(255,155,155,0.08);
+	--danger-border: rgba(255,155,155,0.3);
+	--shadow: rgba(0,0,0,0.3);
+	--glow-1: rgba(124,196,255,0.13);
+	--glow-2: rgba(255,210,122,0.07);
+	--glow-3: rgba(80,120,255,0.12);
+	color-scheme: dark;
+}
+
+/* Light palette. Written twice on purpose: once for "follow the device",
+   once for "visitor picked Light". Keep the two blocks identical. */
+@media (prefers-color-scheme: light){
+	:root:not([data-theme="dark"]){
+		--bg: #f5f7fb;
+		--bg-2: #eaf0f8;
+		--card: #ffffff;
+		--card-border: #d5ddea;
+		--text: #0a1630;
+		--muted: #46516b;
+		--accent: #0b5fb3;
+		--accent-2: #8a5700;
+		--danger: #b3261e;
+		--link-hover: #08457f;
+		--header-bg: rgba(245,247,251,0.85);
+		--line: rgba(10,22,48,0.1);
+		--alt-bg: rgba(10,22,48,0.03);
+		--input-bg: #ffffff;
+		--btn-text: #ffffff;
+		--ghost-border: rgba(10,22,48,0.3);
+		--accent-soft: rgba(11,95,179,0.1);
+		--accent-border: rgba(11,95,179,0.45);
+		--accent-glow: rgba(11,95,179,0.25);
+		--focus-ring: rgba(11,95,179,0.25);
+		--gold-soft: rgba(196,130,0,0.08);
+		--gold-border: rgba(196,130,0,0.3);
+		--danger-soft: rgba(179,38,30,0.06);
+		--danger-border: rgba(179,38,30,0.3);
+		--shadow: rgba(10,22,48,0.12);
+		--glow-1: rgba(124,196,255,0.22);
+		--glow-2: rgba(255,210,122,0.18);
+		--glow-3: rgba(80,120,255,0.1);
+		color-scheme: light;
+	}
+}
+:root[data-theme="light"]{
+	--bg: #f5f7fb;
+	--bg-2: #eaf0f8;
+	--card: #ffffff;
+	--card-border: #d5ddea;
+	--text: #0a1630;
+	--muted: #46516b;
+	--accent: #0b5fb3;
+	--accent-2: #8a5700;
+	--danger: #b3261e;
+	--link-hover: #08457f;
+	--header-bg: rgba(245,247,251,0.85);
+	--line: rgba(10,22,48,0.1);
+	--alt-bg: rgba(10,22,48,0.03);
+	--input-bg: #ffffff;
+	--btn-text: #ffffff;
+	--ghost-border: rgba(10,22,48,0.3);
+	--accent-soft: rgba(11,95,179,0.1);
+	--accent-border: rgba(11,95,179,0.45);
+	--accent-glow: rgba(11,95,179,0.25);
+	--focus-ring: rgba(11,95,179,0.25);
+	--gold-soft: rgba(196,130,0,0.08);
+	--gold-border: rgba(196,130,0,0.3);
+	--danger-soft: rgba(179,38,30,0.06);
+	--danger-border: rgba(179,38,30,0.3);
+	--shadow: rgba(10,22,48,0.12);
+	--glow-1: rgba(124,196,255,0.22);
+	--glow-2: rgba(255,210,122,0.18);
+	--glow-3: rgba(80,120,255,0.1);
+	color-scheme: light;
 }
 
 *{ box-sizing: border-box; }
@@ -40,9 +133,9 @@ body::before{
 	inset: -20vmax;
 	z-index: -1;
 	background:
-		radial-gradient(40vmax 40vmax at 15% 10%, rgba(124,196,255,0.13), transparent 60%),
-		radial-gradient(35vmax 35vmax at 85% 30%, rgba(255,210,122,0.07), transparent 60%),
-		radial-gradient(45vmax 45vmax at 50% 100%, rgba(80,120,255,0.12), transparent 60%);
+		radial-gradient(40vmax 40vmax at 15% 10%, var(--glow-1), transparent 60%),
+		radial-gradient(35vmax 35vmax at 85% 30%, var(--glow-2), transparent 60%),
+		radial-gradient(45vmax 45vmax at 50% 100%, var(--glow-3), transparent 60%);
 	animation: drift 28s ease-in-out infinite alternate;
 	pointer-events: none;
 }
@@ -56,7 +149,7 @@ a{
 	text-underline-offset: 3px;
 	transition: color .2s ease;
 }
-a:hover{ color: #b5ddff; }
+a:hover{ color: var(--link-hover); }
 
 h1, h2, h3{
 	line-height: 1.25;
@@ -89,10 +182,10 @@ p{ margin: 0 0 1em; }
 	position: sticky;
 	top: 0;
 	z-index: 10;
-	background: rgba(10,22,48,0.82);
+	background: var(--header-bg);
 	backdrop-filter: blur(10px);
 	-webkit-backdrop-filter: blur(10px);
-	border-bottom: 1px solid rgba(255,255,255,0.06);
+	border-bottom: 1px solid var(--line);
 }
 .site-header .wrap{
 	display: flex;
@@ -139,7 +232,7 @@ p{ margin: 0 0 1em; }
 /* ---------- Sections ---------- */
 
 section{ padding: 64px 0; }
-section.alt{ background: rgba(255,255,255,0.025); }
+section.alt{ background: var(--alt-bg); }
 
 .hero{
 	padding: 80px 0 56px;
@@ -174,7 +267,7 @@ section.alt{ background: rgba(255,255,255,0.025); }
 	margin: 0 auto;
 	display: block;
 	border: 1px solid var(--card-border);
-	box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+	box-shadow: 0 20px 60px var(--shadow);
 	animation: float 7s ease-in-out infinite;
 }
 @keyframes float{
@@ -193,20 +286,20 @@ section.alt{ background: rgba(255,255,255,0.025); }
 	border-radius: 999px;
 	border: 2px solid var(--accent);
 	background: var(--accent);
-	color: #071226;
+	color: var(--btn-text);
 	text-decoration: none;
 	cursor: pointer;
 	transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
 }
 .btn:hover{
-	color: #071226;
+	color: var(--btn-text);
 	transform: translateY(-2px);
-	box-shadow: 0 10px 28px rgba(124,196,255,0.28);
+	box-shadow: 0 10px 28px var(--accent-glow);
 }
 .btn.ghost{
 	background: transparent;
 	color: var(--text);
-	border-color: rgba(255,255,255,0.35);
+	border-color: var(--ghost-border);
 }
 .btn.ghost:hover{
 	border-color: var(--accent);
@@ -235,8 +328,8 @@ section.alt{ background: rgba(255,255,255,0.025); }
 }
 .card:hover{
 	transform: translateY(-4px);
-	border-color: rgba(124,196,255,0.45);
-	box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+	border-color: var(--accent-border);
+	box-shadow: 0 14px 40px var(--shadow);
 }
 .card p:last-child, .card ul:last-child{ margin-bottom: 0; }
 a.card{
@@ -259,7 +352,7 @@ a.card:hover .go{ transform: translateX(6px); }
 	font-weight: 600;
 	padding: 2px 12px;
 	border-radius: 999px;
-	background: rgba(124,196,255,0.12);
+	background: var(--accent-soft);
 	color: var(--accent);
 	margin-bottom: 12px;
 }
@@ -381,18 +474,17 @@ input[type="time"], select, textarea{
 	font: inherit;
 	font-size: 18px;
 	color: var(--text);
-	background: #0b1a38;
+	background: var(--input-bg);
 	border: 1px solid var(--card-border);
 	border-radius: 12px;
 	padding: 12px 14px;
 	transition: border-color .2s ease, box-shadow .2s ease;
-	color-scheme: dark;
 }
 textarea{ min-height: 120px; resize: vertical; }
 input:focus, select:focus, textarea:focus{
 	outline: none;
 	border-color: var(--accent);
-	box-shadow: 0 0 0 3px rgba(124,196,255,0.25);
+	box-shadow: 0 0 0 3px var(--focus-ring);
 }
 .choice{
 	display: flex;
@@ -412,15 +504,15 @@ input:focus, select:focus, textarea:focus{
 	font-size: 16px;
 	padding: 12px 14px;
 	border-radius: 12px;
-	background: rgba(255,210,122,0.08);
-	border: 1px solid rgba(255,210,122,0.25);
+	background: var(--gold-soft);
+	border: 1px solid var(--gold-border);
 	color: var(--accent-2);
 	display: none;
 }
 .nz-preview.show{ display: block; }
 .nz-preview.warn{
-	background: rgba(255,155,155,0.08);
-	border-color: rgba(255,155,155,0.3);
+	background: var(--danger-soft);
+	border-color: var(--danger-border);
 	color: var(--danger);
 }
 .honey{ position: absolute; left: -9999px; }
@@ -457,10 +549,46 @@ details p{ margin: 12px 0 0; color: var(--muted); }
 
 .site-footer{
 	padding: 40px 0 56px;
-	border-top: 1px solid rgba(255,255,255,0.06);
+	border-top: 1px solid var(--line);
 	font-size: 16px;
 	color: var(--muted);
 }
+
+/* Theme switch (Auto / Light / Dark) in the footer */
+.theme-toggle{
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 4px;
+	margin-top: 4px;
+	border: 1px solid var(--card-border);
+	border-radius: 999px;
+	background: var(--card);
+}
+.theme-toggle .label{ padding: 0 8px 0 10px; }
+.theme-toggle button{
+	font: inherit;
+	font-size: 15px;
+	color: var(--muted);
+	background: transparent;
+	border: 0;
+	border-radius: 999px;
+	padding: 6px 14px;
+	cursor: pointer;
+	transition: background .2s ease, color .2s ease;
+}
+.theme-toggle button:hover{ color: var(--text); }
+.theme-toggle button[aria-pressed="true"]{
+	background: var(--accent);
+	color: var(--btn-text);
+}
+.theme-toggle button:focus-visible{
+	outline: none;
+	box-shadow: 0 0 0 3px var(--focus-ring);
+}
+/* The switch needs JavaScript; without it the page just follows the device. */
+.no-js .theme-toggle{ display: none; }
 
 /* ---------- Scroll reveal ---------- */
 

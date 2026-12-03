@@ -26,6 +26,44 @@
 	var yearEls = document.querySelectorAll("[data-year]");
 	for (var y = 0; y < yearEls.length; y++) yearEls[y].textContent = new Date().getFullYear();
 
+	/* ---------- Theme switch (Auto / Light / Dark) ----------
+	   "auto" = no data-theme attribute, so the CSS follows the device setting.
+	   The saved choice is applied early by the inline script in each <head>. */
+	var root = document.documentElement;
+	var themeButtons = document.querySelectorAll("[data-theme-choice]");
+
+	function showTheme(){
+		var current = root.getAttribute("data-theme") || "auto";
+		themeButtons.forEach(function(b){
+			b.setAttribute("aria-pressed", b.getAttribute("data-theme-choice") === current ? "true" : "false");
+		});
+	}
+
+	function setTheme(choice){
+		if (choice === "light" || choice === "dark"){
+			root.setAttribute("data-theme", choice);
+			try { localStorage.setItem("theme", choice); } catch (e) {}
+		} else {
+			root.removeAttribute("data-theme");
+			try { localStorage.removeItem("theme"); } catch (e) {}
+		}
+		showTheme();
+	}
+
+	themeButtons.forEach(function(b){
+		b.addEventListener("click", function(){ setTheme(b.getAttribute("data-theme-choice")); });
+	});
+
+	// Keep other open tabs in step when the choice changes.
+	window.addEventListener("storage", function(e){
+		if (e.key !== "theme") return;
+		if (e.newValue === "light" || e.newValue === "dark") root.setAttribute("data-theme", e.newValue);
+		else root.removeAttribute("data-theme");
+		showTheme();
+	});
+
+	showTheme();
+
 	/* ---------- Scroll reveal ---------- */
 	var reveals = document.querySelectorAll(".reveal");
 	if ("IntersectionObserver" in window){
